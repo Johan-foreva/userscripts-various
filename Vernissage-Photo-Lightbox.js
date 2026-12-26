@@ -12,7 +12,7 @@
     'use strict';
 
     const OVERLAY_ID = 'vpl-overlay';
-    const PHOTO_SELECTOR = '.photo-image-container img.link';
+    const PHOTO_SELECTOR = '.photo-image-container img.link, gallery-item.g-active-item img.g-image-item';
 
     // Не запускаем скрипт повторно.
     if (document.getElementById(OVERLAY_ID)) return;
@@ -306,7 +306,18 @@
         const target = event.target;
         if (!(target instanceof Element)) return;
 
-        const photo = target.closest(PHOTO_SELECTOR);
+        // Обычная одиночная фотография.
+        let photo = target.closest('.photo-image-container img.link');
+
+        // Фотография внутри карусели.
+        if (!photo) {
+            const galleryItem = target.closest('gallery-item');
+
+            if (galleryItem) {
+                photo = galleryItem.querySelector('img.g-image-item');
+            }
+        }
+
         if (!photo || overlay.contains(photo)) return;
 
         event.preventDefault();
